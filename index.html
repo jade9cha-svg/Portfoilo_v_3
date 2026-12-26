@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Jade (Yeonggyu) Cha | Design &amp; R&amp;D Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1045,6 +1045,74 @@
       resetForm();
       await saveItems();
     });
+
+
+    /**********************************************************************
+     * 8. 초기 진입 시 모바일 폭 맞춤 (핀치 줌 유지, 수동 확대/축소 존중)
+     **********************************************************************/
+    (function setupInitialViewportFit() {
+      const container = document.querySelector(".container");
+      if (!container) return;
+
+      let userZoomed = false;
+      let autoScale = 1;
+
+      function applyFit() {
+        if (userZoomed) return;
+        const viewportWidth = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        container.style.transform = "";
+        container.style.transformOrigin = "";
+        container.style.width = "";
+        container.style.marginBottom = "";
+
+        const contentWidth = container.scrollWidth;
+        if (contentWidth > viewportWidth && viewportWidth > 0) {
+          autoScale = Math.max(0.5, Math.min(1, viewportWidth / contentWidth));
+          container.style.transformOrigin = "top center";
+          container.style.transform = `scale(${autoScale.toFixed(4)})`;
+          const rect = container.getBoundingClientRect();
+          const heightDelta = rect.height - container.offsetHeight;
+          if (heightDelta < 0) {
+            container.style.marginBottom = `${heightDelta}px`;
+          }
+        } else {
+          autoScale = 1;
+        }
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", () => {
+          const scale = window.visualViewport.scale || 1;
+          if (Math.abs(scale - autoScale) > 0.08 && scale > 1.05) {
+            userZoomed = true;
+            return;
+          }
+          if (!userZoomed) applyFit();
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        if (!userZoomed) applyFit();
+      });
+
+      window.addEventListener("orientationchange", () => {
+        userZoomed = false;
+        setTimeout(applyFit, 120);
+      });
+
+      // 초기 로드 및 링크 렌더 직후 1회 맞춤
+      const origRender = renderPublicLinks;
+      renderPublicLinks = function patchedRenderPublicLinks() {
+        origRender();
+        requestAnimationFrame(applyFit);
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(applyFit));
+      } else {
+        requestAnimationFrame(applyFit);
+      }
+    })();
 
     // 초기화
     loadItems();
