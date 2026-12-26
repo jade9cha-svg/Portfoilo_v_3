@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Jade (Yeonggyu) Cha | Design &amp; R&amp;D Archive</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -555,6 +556,12 @@
         grid-template-columns: 1fr;
       }
     }
+  
+    .chrome-open{display:block;margin:0 0 20px;padding:16px;border-radius:16px;background:#2563eb;color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:16px}
+    .chrome-open small{display:block;margin-top:4px;font-weight:400;font-size:12px}
+    .chrome-open[hidden]{display:none}
+    .confidential{margin-top:20px;text-align:center;font-size:11px;line-height:1.7;color:#8a94a6;word-break:keep-all}
+    .confidential strong{display:block;letter-spacing:.15em}
   </style>
 </head>
 <body>
@@ -564,6 +571,21 @@
       <h1 class="site-title">Jade (Yeonggyu) Cha</h1>
       <p class="site-subtitle">Design &amp; R&amp;D Archive</p>
     </header>
+    <a class="chrome-open" id="chrome-open" href="#" hidden>원본 색상으로 보기 · Chrome으로 열기
+      <small>화면이 어둡게 보이면 눌러주세요</small>
+    </a>
+    <script>
+      (function () {
+        var ua = navigator.userAgent;
+        var android = /Android/i.test(ua);
+        var chrome = /Chrome\//.test(ua) && !/SamsungBrowser|KAKAOTALK|NAVER|Whale|EdgA|OPR|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(ua);
+        if (!android || chrome) return;
+        var a = document.getElementById('chrome-open');
+        var url = location.href.split('#')[0];
+        a.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+        a.hidden = false;
+      })();
+    </script>
 
     <section id="links-container" class="links-list" aria-label="주요 문서 및 포트폴리오 링크"></section>
 
@@ -576,6 +598,7 @@
         jade9.cha@gmail.com
       </a>
       <p class="copyright">&copy; 2026 Jade (Yeonggyu) Cha</p>
+      <p class="confidential"><strong>CONFIDENTIAL</strong>본 자료는 채용 및 업무 협의 검토용입니다. 사전 동의 없는 복제·배포·전재를 금합니다.<br>For review purposes only. Do not copy or distribute without permission.</p>
     </footer>
   </main>
 
